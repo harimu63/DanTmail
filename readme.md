@@ -1,162 +1,348 @@
-# 📧 SilverMail - MultiPlatform
+# DanTmail - Temporary Email Server
 
-![Ubuntu 22.04](https://img.shields.io/badge/OS-Ubuntu%20Server%2022.04-orange?style=flat-square&logo=ubuntu)
-![Python](https://img.shields.io/badge/Python-3.x-blue?style=flat-square&logo=python)
-![Status](https://img.shields.io/badge/Status-Active-green?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.x-blue)
+![Flask](https://img.shields.io/badge/Flask-Web%20Panel-green)
+![SMTP](https://img.shields.io/badge/SMTP-Port%2025-orange)
+![Status](https://img.shields.io/badge/Status-Active-success)
 
-**SilverMail** adalah solusi *Temporary Email* (Email Sementara) yang mendukung banyak domain sekaligus. Dibangun dengan Python (Flask & aiosmtpd), sistem ini dirancang untuk ringan, cepat, dan mudah di-deploy.
+**DanTmail** adalah aplikasi temporary email / email sementara berbasis Python yang mendukung banyak domain sekaligus.  
+Aplikasi ini menjalankan **SMTP Server** untuk menerima email masuk dan **Web Panel** untuk membaca inbox secara realtime melalui browser.
 
----
-
-## 📋 Prasyarat (Prerequisites)
-
-Sebelum memulai instalasi, pastikan Anda telah memenuhi persyaratan berikut:
-
-1.  **Server VPS/Dedicated:**
-    * OS: Ubuntu Server 22.04 (Tested).
-    * **IP Publik** statis.
-    * Akses **Root** (Wajib, karena aplikasi menggunakan Port 25 dan 80).
-2.  **Domain:**
-    * Minimal 1 domain aktif.
-    * Bisa menggunakan lebih dari 1 domain.
-
-### ⚙️ Konfigurasi DNS (Wajib)
-Agar email dapat diterima, Anda **harus** mengatur DNS record pada panel domain Anda sebagai berikut:
-
-| Type | Host / Name | Value / Target | Priority | Keterangan |
-| :--- | :--- | :--- | :--- | :--- |
-| **A** | `@` (Root) | `IP_PUBLIK_VPS_ANDA` | - | Mengarahkan domain ke server |
-| **MX** | `@` (Root) | `nama-domain-anda.com` | `10` | Menangani rute email masuk |
-
-> ⚠️ **Catatan:** Jika Anda menggunakan Cloudflare, pastikan status proxy (awan oranye) dimatikan untuk record MX (DNS Only).
+Project ini cocok untuk kebutuhan testing, disposable email pribadi, demo aplikasi, dan sistem email sementara berbasis domain sendiri.
 
 ---
 
-## 🚀 Instalasi
-Ikuti langkah-langkah berikut secara berurutan pada terminal Ubuntu Anda.
+## Fitur Utama
 
-### 1. Update & Install Dependencies
-Perbarui repository dan install paket dasar yang dibutuhkan.
+- Temporary email dengan domain sendiri
+- Mendukung banyak domain
+- Generate alamat email otomatis
+- Inbox realtime via web
+- SMTP receiver menggunakan port 25
+- Web panel menggunakan Flask
+- Panel admin untuk melihat statistik user, inbox, log, dan status VPS
+- Penyimpanan email menggunakan SQLite
+- Monitoring CPU, RAM, disk, uptime, IP publik, dan network
+- Systemd service agar berjalan otomatis setelah VPS reboot
 
-```bash
-sudo apt update && sudo apt upgrade -y
-sudo apt install python3 python3-pip git -y
+---
+
+## Teknologi
+
+- Python 3
+- Flask
+- aiosmtpd
+- Gunicorn
+- SQLite
+- psutil
+- Systemd
+
+---
+
+## Persyaratan VPS
+
+Sebelum install, pastikan VPS memenuhi syarat berikut:
+
+- Ubuntu Server 20.04 / 22.04 / Debian 11 / Debian 12
+- Akses root
+- IP publik statis
+- Port 25 terbuka untuk SMTP
+- Port 80 terbuka untuk web panel
+- Minimal 1 domain aktif
+
+> Catatan: Banyak provider VPS memblokir port 25 secara default. Jika email tidak masuk, pastikan port 25 sudah dibuka oleh provider VPS.
+
+---
+
+## Konfigurasi DNS
+
+Agar email bisa diterima oleh server DanTmail, atur DNS domain seperti ini:
+
+| Type | Name/Host | Value/Target | Priority | Keterangan |
+|---|---|---|---|---|
+| A | @ | IP_VPS_KAMU | - | Mengarahkan domain ke VPS |
+| MX | @ | domainkamu.com | 10 | Mengarahkan email masuk ke server |
+
+Contoh jika domain kamu `example.com` dan IP VPS `1.2.3.4`:
+
+```text
+A     @     1.2.3.4
+MX    @     example.com    Priority 10
 ```
 
-### 2. Clone Repository
-Unduh source code SilverMail ke server Anda.
+Jika memakai Cloudflare, pastikan record untuk mail/MX menggunakan **DNS Only**, bukan proxy awan oranye.
+
+---
+
+## Instalasi
+
+Login ke VPS sebagai root, lalu jalankan:
 
 ```bash
-# Clone repository
-git clone https://github.com/swwillbemine/SilverMail-MultiPlatform
-
-# Masuk ke direktori project
-cd SilverMail-MultiPlatform
+apt update && apt upgrade -y
+apt install python3 python3-pip git -y
 ```
 
-### 3. Install Python Libraries
-Install library Python yang dibutuhkan oleh aplikasi.
+Clone repository:
+
+```bash
+git clone https://github.com/harimu63/DanTmail.git
+cd DanTmail
+```
+
+Install dependency:
+
+```bash
+pip3 install -r requirements.txt
+```
+
+Jika `requirements.txt` bermasalah, bisa install manual:
 
 ```bash
 pip3 install flask aiosmtpd gunicorn psutil
 ```
+
 ---
 
-## 🔧 Konfigurasi
-### 1. Setup Domain (`domain.json`)
-Buat file konfigurasi untuk mendaftarkan domain-domain yang akan digunakan.
+## Konfigurasi Domain
+
+Edit file `domains.json`:
 
 ```bash
-sudo nano domains.json
+nano domains.json
 ```
-Isi dengan format JSON array (list). Ganti dengan nama domain Anda:
-```bash
-["domainanda.com", "domainkedua.xyz"]
-```
-Tekan `Ctrl+X`, lalu `Y`, dan `Enter` untuk menyimpan.
 
-### 2. Setup Akun Admin (`config.json`)
-Edit file konfigurasi untuk kredensial admin dan keamanan session.
-```bash
-sudo nano config.json
+Isi dengan domain yang ingin digunakan:
+
+```json
+[
+  "domainkamu.com",
+  "domainkedua.com"
+]
 ```
-Isi dan sesuaikan data berikut
+
+Simpan dengan `CTRL + X`, lalu `Y`, lalu `Enter`.
+
+---
+
+## Konfigurasi Admin
+
+Edit file `config.json`:
+
 ```bash
+nano config.json
+```
+
+Contoh isi:
+
+```json
 {
-    "admin_username": "admin",
-    "admin_password": "GantiPasswordSangatKuat123!",
-    "secret_key": "masukkan_random_string_acak_disini"
+  "admin_username": "admin",
+  "admin_password": "GantiPasswordKuat",
+  "secret_key": "GantiDenganRandomStringPanjang",
+  "app_name": "DanTmail"
 }
 ```
-Penting: Ganti `secret_key` dengan string acak yang panjang untuk keamanan session browser. Tekan `Ctrl+X`, lalu `Y`, dan `Enter` untuk menyimpan.
+
+Wajib ganti:
+
+- `admin_username`
+- `admin_password`
+- `secret_key`
+- `app_name`
+
+> Jangan upload `config.json` asli ke repository public karena berisi password admin dan secret key.
+
 ---
 
-## 📦 Deployment (Systemd Service)
-Aplikasi akan berjalan otomatis di latar belakang (background) dan auto-restart jika server reboot.
+## Menjalankan Manual
 
-### 1. Buat Service File
+Untuk menjalankan aplikasi secara manual:
+
 ```bash
-sudo nano /etc/systemd/system/silvermail.service
+python3 launcher.py
 ```
-Salin konfigurasi berikut ke dalamnya. *Pastikan path/lokasi direktori sesuai dengan tempat Anda melakukan clone (default: `/root/SilverMail-MultiPlatform`).*
 
-```toml
+Aplikasi akan menjalankan:
+
+- SMTP Server di port `25`
+- Web Panel di port `80`
+
+Akses web panel:
+
+```text
+http://IP_VPS_KAMU
+```
+
+Panel admin:
+
+```text
+http://IP_VPS_KAMU/admin
+```
+
+---
+
+## Menjalankan dengan Systemd
+
+Buat service:
+
+```bash
+nano /etc/systemd/system/dantmail.service
+```
+
+Isi dengan konfigurasi berikut:
+
+```ini
 [Unit]
-Description=SilverMail All-in-One Service (SMTP + Web)
+Description=DanTmail Temporary Email Service
 After=network.target
 
 [Service]
-# Root diperlukan karena kita bind Port 25 (SMTP) dan Port 80 (HTTP)
+Type=simple
 User=root
 Group=root
-
-# Working Directory (Sesuaikan jika lokasi clone berbeda)
-WorkingDirectory=/root/SilverMail-MultiPlatform
-
-# Jalankan Launcher
-ExecStart=/usr/bin/python3 /root/SilverMail-MultiPlatform/launcher.py
-
-# Restart otomatis jika crash
+WorkingDirectory=/root/DanTmail
+ExecStart=/usr/bin/python3 /root/DanTmail/launcher.py
 Restart=always
 RestartSec=5
-
-# Output log ke syslog
-StandardOutput=syslog
-StandardError=syslog
-SyslogIdentifier=silvermail
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-### 2. Aktifkan Service
-Jalankan perintah berikut untuk meregistrasi dan menyalakan service.
+Simpan, lalu aktifkan service:
+
 ```bash
-# Reload konfigurasi systemd
-sudo systemctl daemon-reload
-
-# Enable service agar jalan saat booting
-sudo systemctl enable silvermail
-
-# Jalankan service sekarang
-sudo systemctl start silvermail
+systemctl daemon-reload
+systemctl enable dantmail
+systemctl start dantmail
 ```
 
-### 3.Cek Status
-Pastikan service berjalan tanpa error (status harus `active (running)`).
+Cek status:
+
 ```bash
-sudo systemctl status silvermail
+systemctl status dantmail --no-pager -l
 ```
+
+Cek log:
+
+```bash
+journalctl -u dantmail -f
+```
+
 ---
 
-## 🔍 Troubleshooting
-Jika status service gagal atau error, Anda bisa melihat log error dengan perintah:
+## Update dari GitHub
+
+Jika ada update terbaru:
+
 ```bash
-journalctl -u silvermail -f
+cd /root/DanTmail
+git pull origin main
+systemctl restart dantmail
 ```
-*Masalah Umum*
-- *Port Conflict:* Pastikan tidak ada aplikasi lain (seperti Apache/Nginx atau Postfix) yang menggunakan Port 80 atau Port 25.
-    - Cek port 80: `lsof -i :80`
-    - Cek port 25: `lsof -i :25`
+
 ---
-Created with ❤️ for Silver Wolf
+
+## Struktur File
+
+```text
+DanTmail/
+├── app.py              # Web app Flask dan API admin
+├── launcher.py         # Menjalankan web server dan SMTP server
+├── smtp_runner.py      # SMTP receiver untuk email masuk
+├── database.py         # Database SQLite
+├── domains.json        # Daftar domain yang diizinkan
+├── config.json         # Konfigurasi admin dan app name
+├── names.json          # Daftar nama random email
+├── templates/          # Tampilan web
+├── requirements.txt    # Dependency Python
+└── readme.md           # Dokumentasi project
+```
+
+---
+
+## Keamanan
+
+Sebelum repository dipublish, pastikan file berikut tidak ikut terupload:
+
+```text
+config.json
+emails.db
+system.log
+__pycache__/
+*.pyc
+venv/
+.env
+```
+
+Gunakan `.gitignore` agar file sensitif tidak ikut masuk ke GitHub.
+
+---
+
+## Troubleshooting
+
+### Email tidak masuk
+
+Cek port 25:
+
+```bash
+ss -tulpn | grep :25
+```
+
+Cek DNS MX:
+
+```bash
+nslookup -type=mx domainkamu.com
+```
+
+Cek log service:
+
+```bash
+journalctl -u dantmail -f
+```
+
+### Web tidak bisa dibuka
+
+Cek port 80:
+
+```bash
+ss -tulpn | grep :80
+```
+
+Cek firewall:
+
+```bash
+ufw status
+```
+
+Jika firewall aktif, buka port:
+
+```bash
+ufw allow 25
+ufw allow 80
+```
+
+### Service gagal start
+
+Cek detail error:
+
+```bash
+systemctl status dantmail --no-pager -l
+journalctl -u dantmail -n 100 --no-pager
+```
+
+---
+
+## Disclaimer
+
+DanTmail dibuat untuk kebutuhan testing, disposable email pribadi, dan penggunaan legal.  
+Pengguna bertanggung jawab penuh atas penggunaan aplikasi ini pada server masing-masing.
+
+---
+
+## Credits
+
+Dikelola oleh [harimu63](https://github.com/harimu63)
+
+Created with ❤️ for DanTmail.
