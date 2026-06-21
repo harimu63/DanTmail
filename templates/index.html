@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DanMail — Temporary Email</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:#080c14;
+  --surface:#0d1421;
+  --surface2:#111827;
+  --border:#1e2d45;
+  --border2:#253550;
+  --accent:#00d4ff;
+  --accent2:#0099bb;
+  --accent-glow:rgba(0,212,255,0.12);
+  --green:#00ff88;
+  --green-dim:#00cc6a;
+  --red:#ff4466;
+  --text:#e8f0fe;
+  --text2:#8899bb;
+  --text3:#4a5e7a;
+  --mono:'Space Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --radius:12px;
+}
+
+body{font-family:var(--sans);background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);
+  background-size:40px 40px;pointer-events:none;z-index:0;
+}
+
+.orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;}
+.orb1{width:400px;height:400px;background:rgba(0,212,255,0.06);top:-100px;right:-100px;}
+.orb2{width:300px;height:300px;background:rgba(0,255,136,0.04);bottom:100px;left:-80px;}
+
+.wrap{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:24px 20px 60px;}
+
+/* Header */
+header{display:flex;align-items:center;justify-content:space-between;padding:0 0 32px;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:36px;height:36px;border-radius:8px;background:linear-gradient(135deg,var(--accent),var(--green));display:flex;align-items:center;justify-content:center;font-size:18px;}
+.logo-text{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--accent);letter-spacing:-1px;}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--text3);letter-spacing:3px;text-transform:uppercase;margin-top:-2px;}
+.badge-secure{font-family:var(--mono);font-size:10px;letter-spacing:1px;color:var(--green-dim);border:1px solid rgba(0,255,136,0.2);padding:4px 10px;border-radius:20px;background:rgba(0,255,136,0.05);}
+
+/* Hero */
+.hero{text-align:center;padding:32px 0 40px;}
+.hero h1{font-family:var(--mono);font-size:clamp(28px,5vw,48px);font-weight:700;line-height:1.1;letter-spacing:-2px;background:linear-gradient(135deg,var(--text) 40%,var(--accent));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;}
+.hero p{color:var(--text2);font-size:16px;font-weight:300;max-width:480px;margin:0 auto 32px;}
+
+/* Address Box */
+.addr-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;margin-bottom:20px;position:relative;overflow:hidden;}
+.addr-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0.5;}
+.addr-label{font-family:var(--mono);font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:12px;}
+.addr-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap;}
+.addr-display{flex:1;min-width:200px;background:var(--bg);border:1px solid var(--border2);border-radius:8px;padding:14px 18px;font-family:var(--mono);font-size:clamp(13px,2.5vw,17px);color:var(--accent);letter-spacing:0.5px;word-break:break-all;display:flex;align-items:center;}
+.addr-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+button{font-family:var(--sans);}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:12px 18px;border-radius:8px;border:none;cursor:pointer;font-size:14px;font-weight:500;transition:all .18s;white-space:nowrap;}
+.btn-copy{background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.25);color:var(--accent);}
+.btn-copy:hover{background:rgba(0,212,255,0.18);border-color:var(--accent);}
+.btn-copy.copied{background:rgba(0,255,136,0.12);border-color:rgba(0,255,136,0.3);color:var(--green);}
+.btn-new{background:rgba(255,255,255,0.04);border:1px solid var(--border2);color:var(--text2);}
+.btn-new:hover{background:rgba(255,255,255,0.08);color:var(--text);}
+
+/* Custom alias row */
+.custom-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.custom-label{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:1px;white-space:nowrap;}
+.custom-input-wrap{display:flex;flex:1;min-width:180px;background:var(--bg);border:1px solid var(--border2);border-radius:8px;overflow:hidden;transition:border-color .15s;}
+.custom-input-wrap:focus-within{border-color:var(--accent);}
+.custom-input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-family:var(--mono);font-size:13px;padding:10px 14px;}
+.custom-domain{padding:10px 12px;background:rgba(0,212,255,0.06);font-family:var(--mono);font-size:12px;color:var(--text2);border-left:1px solid var(--border2);white-space:nowrap;}
+.btn-use-alias{background:rgba(0,212,255,0.12);border:1px solid rgba(0,212,255,0.25);color:var(--accent);padding:10px 16px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--sans);font-weight:500;white-space:nowrap;}
+.btn-use-alias:hover{background:rgba(0,212,255,0.22);}
+
+/* TTL Bar */
+.ttl-row{display:flex;align-items:center;gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid var(--border);}
+.ttl-label{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:1px;white-space:nowrap;}
+.ttl-bar-wrap{flex:1;height:4px;background:var(--bg);border-radius:4px;overflow:hidden;}
+.ttl-bar{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--accent),var(--green));transition:width 1s linear;}
+.ttl-time{font-family:var(--mono);font-size:12px;color:var(--text2);white-space:nowrap;}
+
+/* Inbox */
+.inbox-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;}
+.inbox-title{font-family:var(--mono);font-size:13px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:10px;}
+.inbox-count{background:rgba(0,212,255,0.12);border:1px solid rgba(0,212,255,0.2);color:var(--accent);font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:20px;}
+.inbox-actions{display:flex;align-items:center;gap:10px;}
+.auto-refresh-toggle{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2);cursor:pointer;padding:8px 12px;border-radius:8px;border:1px solid var(--border2);background:transparent;transition:all .15s;}
+.auto-refresh-toggle:hover{background:var(--surface2);}
+.auto-refresh-toggle.active{color:var(--green);border-color:rgba(0,255,136,0.25);background:rgba(0,255,136,0.06);}
+.toggle-dot{width:8px;height:8px;border-radius:50%;background:var(--text3);transition:background .15s;}
+.auto-refresh-toggle.active .toggle-dot{background:var(--green);box-shadow:0 0 6px var(--green);}
+
+.btn-refresh{background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.15);color:var(--text2);padding:8px 14px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .15s;font-family:var(--sans);display:flex;align-items:center;gap:6px;}
+.btn-refresh:hover{color:var(--accent);border-color:rgba(0,212,255,0.3);}
+.btn-refresh.spinning svg{animation:spin .6s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Email list */
+.email-list{display:flex;flex-direction:column;gap:8px;}
+.empty-state{text-align:center;padding:60px 20px;border:1px dashed var(--border2);border-radius:var(--radius);}
+.empty-icon{font-size:40px;margin-bottom:16px;opacity:0.4;}
+.empty-title{font-family:var(--mono);font-size:14px;color:var(--text3);letter-spacing:1px;margin-bottom:8px;}
+.empty-sub{font-size:13px;color:var(--text3);}
+
+.email-item{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px 20px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:16px;position:relative;overflow:hidden;}
+.email-item:hover{border-color:var(--border2);background:var(--surface2);transform:translateY(-1px);}
+.email-item.unread::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--accent),var(--green));border-radius:3px 0 0 3px;}
+.email-avatar{width:38px;height:38px;min-width:38px;border-radius:50%;background:linear-gradient(135deg,rgba(0,212,255,0.15),rgba(0,255,136,0.15));border:1px solid var(--border2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:700;color:var(--accent);}
+.email-body{flex:1;min-width:0;}
+.email-from{font-size:14px;font-weight:500;color:var(--text);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-subject{font-size:13px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.email-meta{text-align:right;white-space:nowrap;}
+.email-time{font-family:var(--mono);font-size:11px;color:var(--text3);}
+.new-badge{display:inline-block;margin-top:4px;background:rgba(0,255,136,0.15);border:1px solid rgba(0,255,136,0.25);color:var(--green);font-family:var(--mono);font-size:9px;letter-spacing:1px;padding:2px 6px;border-radius:20px;}
+
+/* Countdown timer */
+.refresh-timer{display:flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;color:var(--text3);}
+.timer-arc{position:relative;width:16px;height:16px;}
+.timer-arc svg{position:absolute;top:0;left:0;transform:rotate(-90deg);}
+.timer-arc circle{fill:none;stroke-width:2;}
+.timer-arc .track{stroke:var(--border2);}
+.timer-arc .prog{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .9s linear;}
+
+/* Email Viewer */
+.email-viewer{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);margin-top:8px;overflow:hidden;display:none;}
+.email-viewer.open{display:block;}
+.viewer-header{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;}
+.viewer-subject{font-size:17px;font-weight:600;color:var(--text);margin-bottom:6px;}
+.viewer-meta{font-size:13px;color:var(--text2);}
+.viewer-meta span{color:var(--text3);}
+.viewer-close{background:transparent;border:none;cursor:pointer;color:var(--text3);padding:4px;border-radius:6px;transition:color .15s;flex-shrink:0;}
+.viewer-close:hover{color:var(--red);}
+.viewer-tabs{display:flex;padding:0 24px;border-bottom:1px solid var(--border);}
+.vtab{padding:12px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--text3);transition:all .15s;margin-bottom:-1px;background:transparent;border-top:none;border-left:none;border-right:none;font-family:var(--sans);}
+.vtab.active{color:var(--accent);border-bottom-color:var(--accent);}
+.vtab:hover:not(.active){color:var(--text2);}
+.viewer-body{padding:24px;min-height:200px;max-height:500px;overflow-y:auto;}
+.viewer-body.html-view iframe{width:100%;min-height:400px;border:none;background:#fff;border-radius:8px;}
+.viewer-body.text-view pre{font-family:var(--mono);font-size:13px;color:var(--text2);white-space:pre-wrap;word-break:break-word;line-height:1.7;}
+
+/* OTP highlight */
+.otp-box{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,255,0.08);border:1px solid rgba(0,212,255,0.2);border-radius:8px;padding:6px 12px;margin-top:10px;cursor:pointer;transition:all .15s;}
+.otp-box:hover{background:rgba(0,212,255,0.15);}
+.otp-code{font-family:var(--mono);font-size:15px;font-weight:700;color:var(--accent);letter-spacing:3px;}
+.otp-label{font-family:var(--mono);font-size:10px;color:var(--text3);letter-spacing:1px;}
+
+/* Toast */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:8px;}
+.toast{background:var(--surface2);border:1px solid var(--border2);border-radius:10px;padding:12px 18px;font-size:13px;color:var(--text);animation:slideUp .25s ease;pointer-events:none;display:flex;align-items:center;gap:8px;}
+.toast.success{border-color:rgba(0,255,136,0.25);color:var(--green);}
+.toast.error{border-color:rgba(255,68,102,0.25);color:var(--red);}
+@keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* Status dot */
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+
+/* Footer */
+footer{text-align:center;padding:20px 0 0;border-top:1px solid var(--border);margin-top:40px;}
+footer span{font-family:var(--mono);font-size:11px;color:var(--text3);letter-spacing:1px;}
+</style>
+</head>
+<body>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+
+<div class="wrap">
+  <header>
+    <div class="logo">
+      <div class="logo-icon">✉</div>
+      <div>
+        <div class="logo-text">DanMail</div>
+        <div class="logo-sub">Temporary Email</div>
+      </div>
+    </div>
+    <div class="badge-secure">🔒 No Registration</div>
+  </header>
+
+  <div class="hero">
+    <h1>Email sementara,<br>privasi permanen</h1>
+    <p>Buat alamat email sekali pakai dalam hitungan detik. Tanpa registrasi, langsung pakai.</p>
+  </div>
+
+  <!-- Address Card -->
+  <div class="addr-card">
+    <div class="addr-label">Alamat Email Aktif</div>
+    <div class="addr-row">
+      <div class="addr-display" id="addrDisplay">Belum dibuat...</div>
+      <div class="addr-actions">
+        <button class="btn btn-copy" id="btnCopy" onclick="copyAddress()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+          Salin
+        </button>
+        <button class="btn btn-new" onclick="generateNew()">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+          Acak
+        </button>
+      </div>
+    </div>
+
+    <!-- Custom alias -->
+    <div class="custom-row">
+      <span class="custom-label">CUSTOM</span>
+      <div class="custom-input-wrap">
+        <input class="custom-input" id="customAlias" type="text" placeholder="namaanda" spellcheck="false" />
+        <span class="custom-domain" id="customDomainLabel">@domain.com</span>
+      </div>
+      <select id="domainSelect" style="background:var(--bg);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--mono);font-size:12px;padding:10px 12px;outline:none;cursor:pointer;">
+        {% for domain in domains %}
+        <option value="{{ domain }}">@{{ domain }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn-use-alias" onclick="useCustomAlias()">Gunakan</button>
+    </div>
+
+    <!-- TTL Bar -->
+    <div class="ttl-row">
+      <span class="ttl-label">REFRESH</span>
+      <div class="ttl-bar-wrap"><div class="ttl-bar" id="ttlBar" style="width:100%"></div></div>
+      <span class="ttl-time" id="ttlTime">5s</span>
+    </div>
+  </div>
+
+  <!-- Inbox -->
+  <div class="inbox-header">
+    <div class="inbox-title">
+      <div class="status-dot"></div>
+      INBOX
+      <span class="inbox-count" id="inboxCount">0</span>
+    </div>
+    <div class="inbox-actions">
+      <div class="refresh-timer">
+        <div class="timer-arc">
+          <svg width="16" height="16" viewBox="0 0 16 16">
+            <circle class="track" cx="8" cy="8" r="6"/>
+            <circle class="prog" id="timerCircle" cx="8" cy="8" r="6" stroke-dasharray="37.7" stroke-dashoffset="0"/>
+          </svg>
+        </div>
+        <span id="timerLabel">5s</span>
+      </div>
+      <button class="auto-refresh-toggle active" id="btnAutoRefresh" onclick="toggleAutoRefresh()">
+        <div class="toggle-dot"></div>
+        Auto refresh
+      </button>
+      <button class="btn-refresh" id="btnRefresh" onclick="manualRefresh()">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+  </div>
+
+  <div class="email-list" id="emailList">
+    <div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">Inbox kosong</div>
+      <div class="empty-sub">Email masuk akan muncul di sini secara otomatis</div>
+    </div>
+  </div>
+
+  <!-- Email Viewer -->
+  <div class="email-viewer" id="emailViewer">
+    <div class="viewer-header">
+      <div>
+        <div class="viewer-subject" id="viewerSubject"></div>
+        <div class="viewer-meta">
+          <span>Dari:</span> <span id="viewerFrom"></span> &nbsp;·&nbsp;
+          <span>Diterima:</span> <span id="viewerTime"></span>
+        </div>
+      </div>
+      <button class="viewer-close" onclick="closeViewer()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="viewer-tabs">
+      <button class="vtab active" onclick="switchTab('html')">HTML</button>
+      <button class="vtab" onclick="switchTab('text')">Teks</button>
+    </div>
+    <div class="viewer-body html-view" id="viewerBody">
+      <pre id="viewerText"></pre>
+    </div>
+  </div>
+
+  <footer>
+    <span>© 2026 DanMail — TEMPORARY EMAIL SERVICE</span>
+  </footer>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+// ── State ──
+let currentAddress = "{{ email if email else '' }}";
+let storedEmails = [];
+let autoRefresh = true;
+let timerInterval = null;
+let refreshCountdown = 5;
+let currentEmailData = null;
+const REFRESH_SEC = 5;
+const CIRCUMFERENCE = 37.7;
+
+// ── Init ──
+async function init() {
+  if (currentAddress) {
+    document.getElementById('addrDisplay').textContent = currentAddress;
+    updateDomainLabel();
+    startPolling();
+  } else {
+    await generateNew();
+  }
+}
+
+// ── Generate via DanMail API ──
+async function generateNew() {
+  try {
+    const domain = document.getElementById('domainSelect')?.value || '';
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ username: '', domain })
+    });
+    const data = await res.json();
+    if (data.email) {
+      currentAddress = data.email;
+      document.getElementById('addrDisplay').textContent = currentAddress;
+      updateDomainLabel();
+      storedEmails = [];
+      closeViewer();
+      renderEmails([]);
+      startPolling();
+      toast('Mailbox baru dibuat', 'success');
+    }
+  } catch(e) {
+    toast('Gagal membuat mailbox', 'error');
+  }
+}
+
+async function useCustomAlias() {
+  const alias = document.getElementById('customAlias').value.trim();
+  const domain = document.getElementById('domainSelect')?.value || '';
+  if (!alias) return toast('Masukkan alias terlebih dahulu', 'error');
+  try {
+    const res = await fetch('/generate', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ username: alias, domain })
+    });
+    const data = await res.json();
+    if (data.email) {
+      currentAddress = data.email;
+      document.getElementById('addrDisplay').textContent = currentAddress;
+      document.getElementById('customAlias').value = '';
+      updateDomainLabel();
+      storedEmails = [];
+      closeViewer();
+      renderEmails([]);
+      startPolling();
+      toast('Alias berhasil digunakan', 'success');
+    }
+  } catch(e) {
+    toast('Gagal menggunakan alias', 'error');
+  }
+}
+
+function updateDomainLabel() {
+  if (!currentAddress) return;
+  const parts = currentAddress.split('@');
+  const dom = parts[1] || '';
+  const label = document.getElementById('customDomainLabel');
+  if (label) label.textContent = '@' + dom;
+}
+
+// ── Fetch emails via DanMail API ──
+async function fetchEmails() {
+  if (!currentAddress) return;
+  try {
+    const res = await fetch('/emails');
+    const emails = await res.json();
+    if (emails.length > storedEmails.length) {
+      const newCount = emails.length - storedEmails.length;
+      toast(`📨 ${newCount} email baru masuk`, 'success');
+    }
+    if (JSON.stringify(emails) !== JSON.stringify(storedEmails)) {
+      storedEmails = emails;
+      renderEmails(emails);
+    }
+  } catch(e) {
+    console.error('Fetch error', e);
+  }
+}
+
+async function manualRefresh() {
+  const btn = document.getElementById('btnRefresh');
+  btn.classList.add('spinning');
+  await fetchEmails();
+  btn.classList.remove('spinning');
+  resetCountdown();
+}
+
+// ── Render ──
+function renderEmails(emails) {
+  const list = document.getElementById('emailList');
+  document.getElementById('inboxCount').textContent = emails.length;
+  if (!emails || !emails.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">Inbox kosong</div>
+      <div class="empty-sub">Email masuk akan muncul di sini secara otomatis</div>
+    </div>`;
+    return;
+  }
+  // Sort by timestamp descending — newest first
+  const sorted = emails.slice().sort((a, b) => {
+    const ta = new Date(a.received_at || a.date || 0).getTime();
+    const tb = new Date(b.received_at || b.date || 0).getTime();
+    if (tb !== ta) return tb - ta;
+    // Fallback: pakai posisi index asli (index lebih besar = lebih baru)
+    return emails.indexOf(b) - emails.indexOf(a);
+  });
+  list.innerHTML = sorted.map((e, i) => {
+    const sender = e.sender || e.from || 'Unknown';
+    const subject = e.subject || '(No Subject)';
+    const dateRaw = e.received_at || e.date || new Date().toISOString();
+    const initials = (sender.split('@')[0] || '?').slice(0,2).toUpperCase();
+    const isNew = i === 0;
+
+    let dateDisplay = 'Baru saja';
+    try {
+      const d = new Date(dateRaw);
+      if (!isNaN(d)) {
+        const diff = Date.now() - d;
+        if (diff < 60000) dateDisplay = 'Baru saja';
+        else if (diff < 3600000) dateDisplay = Math.floor(diff/60000) + ' mnt lalu';
+        else dateDisplay = d.toLocaleTimeString('id-ID', {hour:'2-digit',minute:'2-digit'});
+      }
+    } catch(err){}
+
+    return `<div class="email-item unread${isNew?' new':''}" onclick="openEmail(${i})">
+      <div class="email-avatar">${escHtml(initials)}</div>
+      <div class="email-body">
+        <div class="email-from">${escHtml(sender)}</div>
+        <div class="email-subject">${escHtml(subject)}</div>
+      </div>
+      <div class="email-meta">
+        <div class="email-time">${dateDisplay}</div>
+        ${isNew ? '<div class="new-badge">NEW</div>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openEmail(idx) {
+  const emails = storedEmails.slice().sort((a, b) => {
+    const ta = new Date(a.received_at || a.date || 0).getTime();
+    const tb = new Date(b.received_at || b.date || 0).getTime();
+    if (tb !== ta) return tb - ta;
+    return storedEmails.indexOf(b) - storedEmails.indexOf(a);
+  });
+  const email = emails[idx];
+  if (!email) return;
+  currentEmailData = email;
+  document.getElementById('viewerSubject').textContent = email.subject || '(No Subject)';
+  document.getElementById('viewerFrom').textContent = email.sender || email.from || 'Unknown';
+  const dateRaw = email.received_at || email.date || '';
+  let dateDisplay = '';
+  try { const d = new Date(dateRaw); if(!isNaN(d)) dateDisplay = d.toLocaleString('id-ID'); } catch(e){}
+  document.getElementById('viewerTime').textContent = dateDisplay;
+  switchTab('html');
+  document.getElementById('emailViewer').classList.add('open');
+  document.getElementById('emailViewer').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function closeViewer() {
+  document.getElementById('emailViewer').classList.remove('open');
+  currentEmailData = null;
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.vtab').forEach((el, i) => {
+    el.classList.toggle('active', (i===0 && tab==='html') || (i===1 && tab==='text'));
+  });
+  const body = document.getElementById('viewerBody');
+  const emailBody = currentEmailData?.body || '';
+  if (tab === 'html') {
+    body.className = 'viewer-body html-view';
+    body.innerHTML = `<iframe sandbox="allow-same-origin" srcdoc="${escHtmlAttr(emailBody)}" style="width:100%;min-height:400px;border:none;background:#fff;border-radius:8px;" onload="this.style.height=(this.contentDocument.body.scrollHeight+32)+'px'"></iframe>`;
+  } else {
+    body.className = 'viewer-body text-view';
+    const textContent = emailBody.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+    body.innerHTML = `<pre>${escHtml(textContent || '(Tidak ada konten teks)')}</pre>`;
+  }
+}
+
+// ── Copy ──
+function copyAddress() {
+  if (!currentAddress) return;
+  copyText(currentAddress, document.getElementById('btnCopy'));
+}
+
+function copyText(text, btn) {
+  const doCopy = () => {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    } else {
+      return new Promise((resolve, reject) => {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.left = '-9999px';
+          ta.style.top = '-9999px';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          resolve();
+        } catch(e) { reject(e); }
+      });
+    }
+  };
+  doCopy().then(() => {
+    if (!btn) { toast('Tersalin ke clipboard', 'success'); return; }
+    const orig = btn.innerHTML;
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="20 6 9 12 4 12"/><path d="M4 12l5 5L20 6"/></svg> Tersalin!`;
+    toast('Tersalin ke clipboard', 'success');
+    setTimeout(() => { btn.classList.remove('copied'); btn.innerHTML = orig; }, 2000);
+  }).catch(() => toast('Gagal menyalin', 'error'));
+}
+
+// ── Auto Refresh ──
+function startPolling() {
+  if (timerInterval) clearInterval(timerInterval);
+  fetchEmails();
+  refreshCountdown = REFRESH_SEC;
+  timerInterval = setInterval(() => {
+    if (!autoRefresh) return;
+    refreshCountdown--;
+    updateTimerUI();
+    if (refreshCountdown <= 0) {
+      fetchEmails();
+      refreshCountdown = REFRESH_SEC;
+    }
+  }, 1000);
+}
+
+function toggleAutoRefresh() {
+  autoRefresh = !autoRefresh;
+  const btn = document.getElementById('btnAutoRefresh');
+  btn.classList.toggle('active', autoRefresh);
+  toast(autoRefresh ? 'Auto refresh aktif' : 'Auto refresh dimatikan', autoRefresh ? 'success' : '');
+}
+
+function resetCountdown() {
+  refreshCountdown = REFRESH_SEC;
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const label = document.getElementById('timerLabel');
+  const circle = document.getElementById('timerCircle');
+  if (label) label.textContent = refreshCountdown + 's';
+  if (circle) {
+    const ratio = refreshCountdown / REFRESH_SEC;
+    circle.style.strokeDashoffset = CIRCUMFERENCE * (1 - ratio);
+  }
+  document.getElementById('ttlTime').textContent = refreshCountdown + 's';
+  document.getElementById('ttlBar').style.width = ((refreshCountdown/REFRESH_SEC)*100) + '%';
+}
+
+// ── Utils ──
+function escHtml(s) {
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+function escHtmlAttr(s) {
+  return String(s||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg, type='') {
+  const wrap = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3000);
+}
+
+init();
+</script>
+</body>
+</html>
