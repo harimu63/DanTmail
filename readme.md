@@ -260,23 +260,6 @@ DanTmail/
 └── readme.md           # Dokumentasi project
 ```
 
----
-
-## Keamanan
-
-Sebelum repository dipublish, pastikan file berikut tidak ikut terupload:
-
-```text
-config.json
-emails.db
-system.log
-__pycache__/
-*.pyc
-venv/
-.env
-```
-
-Gunakan `.gitignore` agar file sensitif tidak ikut masuk ke GitHub.
 
 ---
 
@@ -337,12 +320,12 @@ journalctl -u dantmail -n 100 --no-pager
 ## Disclaimer
 
 DanTmail dibuat untuk kebutuhan testing, disposable email pribadi, dan penggunaan legal.  
-Pengguna bertanggung jawab penuh atas penggunaan aplikasi ini pada server masing-masing.
+Pengguna bertanggung jawab penuh atas penggunaan aplikasi ini pada server masing-masing. 
+repo ini adalah repo costum bahan repo dari silvermail
 
 ---
 
 ## Credits
 
-Dikelola oleh [harimu63](https://github.com/harimu63)
 
-Created with ❤️ for DanTmail.
+Created with ❤️ for DanTmail & Silvermail.
