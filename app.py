@@ -48,13 +48,13 @@ ADMIN_CONFIG = load_json_file('config.json', {
     "admin_username": "admin", 
     "admin_password": "password",
     "secret_key": "secret",
-    "app_name": "SilverMail"
+    "app_name": "DanTmail"
 })
 
 app.secret_key = ADMIN_CONFIG.get("secret_key")
 ADMIN_USERNAME = ADMIN_CONFIG.get("admin_username")
 ADMIN_PASSWORD = ADMIN_CONFIG.get("admin_password")
-APP_NAME = ADMIN_CONFIG.get("app_name", "SilverMail")
+APP_NAME = ADMIN_CONFIG.get("app_name", "DanTmail")
 
 # --- SYSTEM METRICS HELPER ---
 def get_public_ip():
@@ -120,7 +120,7 @@ def login_required(f):
 def index():
     # Reload config untuk memastikan nama aplikasi terupdate
     cfg = load_json_file('config.json', {})
-    current_app_name = cfg.get('app_name', 'SilverMail')
+    current_app_name = cfg.get('app_name', 'DanTmail')
     
     # Reload domains
     domains = load_json_file('domains.json', ["localhost"])
@@ -211,7 +211,7 @@ def api_admin_data():
         "metrics": metrics,
         "db_size": f"{db_size} MB",
         "settings": {
-            "app_name": cfg.get("app_name", "SilverMail"),
+            "app_name": cfg.get("app_name", "DanTmail"),
             "domains": domains
         }
     })
@@ -283,7 +283,7 @@ def api_remove_domain():
 def api_restart_system():
     # Restart service via systemctl (requires root)
     try:
-        subprocess.Popen(['systemctl', 'restart', 'silvermail'])
+        subprocess.Popen(['systemctl', 'restart', 'DanTmail'])
         return jsonify({"status": "success", "message": "Server restarting..."})
     except Exception as e:
         return jsonify({"error": str(e)}), 500
